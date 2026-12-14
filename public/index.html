@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f7f2">
+  <title>Coismo Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="Coismo Studio">
+      <span class="brand-mark">C</span>
+      <span>Coismo</span>
+    </a>
+    <nav class="main-nav" aria-label="Produção">
+      <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span><span>Início</span></button>
+      <button class="nav-item" data-view="video"><span class="nav-icon">▶</span><span>Vídeo</span></button>
+      <button class="nav-item" data-view="animation"><span class="nav-icon">◇</span><span>Animação</span></button>
+      <button class="nav-item" data-view="voice"><span class="nav-icon">◉</span><span>Narração</span></button>
+      <button class="nav-item" data-view="cover"><span class="nav-icon">▧</span><span>Capas</span></button>
+      <button class="nav-item" data-view="site"><span class="nav-icon">⌑</span><span>Sites</span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="nav-item" id="themeButton"><span class="nav-icon">◐</span><span>Tema</span></button>
+    </div>
+  </aside>
+
+  <main class="main-shell">
+    <header class="topbar">
+      <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menu">☰</button>
+      <div>
+        <p class="eyebrow">ESTÚDIO CRIATIVO</p>
+        <h1 id="pageTitle">Criar algo novo</h1>
+      </div>
+      <button class="icon-button" id="helpButton" title="Ajuda">?</button>
+    </header>
+    <section id="viewContainer"></section>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
