@@ -27,3 +27,9 @@ test('roupas novas desenham em todas as expressões e fichas antigas continuam v
   for (const roupa in ROUPAS) for (const calca in CALCAS) for (const tenis in TENIS) for (const e in EXPRESSOES) desenharPessoa(c, novaPessoa({ roupa, calca, tenis }), posePessoa(e, { t: 0.7 }), {});
   const velha = novaPessoa(); delete velha.calca; delete velha.tenis; desenharPessoa(c, velha, posePessoa('curioso'), {});
 });
+test('guarda-chuva cobre quem está embaixo, acompanha o espelho e a chuva tem opções na tela', async () => {
+  const { abrigo, choveEm, CLIMAS } = await import('../public/animation/clima.js'), el = novoElemento('pessoa', { mov: 'guardachuva', guarda: { dx: 150, tam: 1 } }), s = { x: 0.34, y: 0.9 };
+  const a = abrigo(el, s, 1080, 1920, 0.8), b = abrigo({ ...el, espelho: true }, s, 1080, 1920, 0.8); assert.ok(a.x > 0.34 * 1080 && b.x < 0.34 * 1080); assert.ok(a.x - a.r > 0.34 * 1080 - 104 * 0.8, 'o ombro de fora fica na chuva'); assert.ok(a.y < 0.9 * 1920 - 700);
+  assert.ok(choveEm({ clima: 'chuva' }) && !choveEm({})); assert.ok(Object.keys(CLIMAS).length >= 4); assert.equal(posePessoa('narrando', { mov: 'guardachuva' }).cD, 130);
+});
+test('trilha e chuva entram na mixagem mesmo sem narração', async () => { const { temAmbiente } = await import('../public/animation/som.js'), f = novoFilme(); assert.equal(temAmbiente(f), false); f.trilha = 'leve'; assert.ok(temAmbiente(f)); f.trilha = ''; f.cenas[0].clima = 'chuva'; assert.ok(temAmbiente(f)); });

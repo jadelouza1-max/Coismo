@@ -6,7 +6,7 @@ export const CABELOS = { curto: 'Curto', black: 'Black power', liso: 'Liso compr
 export const ROUPAS = { moletom: 'Moletom', camiseta: 'Camiseta', vestido: 'Vestido', jaleco: 'Jaleco', festa: 'Top de festa', avental: 'Camisa com avental' };
 export const CALCAS = { reta: 'Reta', larga: 'Jeans de barra larga' };
 export const TENIS = { simples: 'Simples', plataforma: 'Tênis de plataforma' };
-export const GESTOS = { parado: 'Parado', falando: 'Conversando', andando: 'Andando', acenando: 'Acenando', dancando: 'Dançando', pulando: 'Pulando', celular: 'Olhando o celular' };
+export const GESTOS = { parado: 'Parado', falando: 'Conversando', andando: 'Andando', acenando: 'Acenando', dancando: 'Dançando', pulando: 'Pulando', celular: 'Olhando o celular', guardachuva: 'Segurando guarda-chuva' };
 export const ESTILOS_GENTE = { desenho: 'Desenho 2D', blocos: 'Blocos 3D', blocosDesenho: 'Blocos com contorno', blocosMassinha: 'Blocos de massinha' };
 export const novaPessoa = (o = {}) => ({ id: Math.random().toString(36).slice(2, 10), nome: 'Personagem', pele: 'p3', cabelo: 'curto', corCabelo: '#2b1a17', roupa: 'moletom', corRoupa: '#fd6b20', corCalca: '#25366f', calca: 'reta', tenis: 'simples', olhos: '#4a2c1c', oculos: false, ...o });
 export const INICIAIS = () => [novaPessoa({ id: 'nina', nome: 'Nina', pele: 'p4', cabelo: 'cacheado', corCabelo: '#3a1c14', roupa: 'camiseta', corRoupa: '#fecd46', corCalca: '#123de2' }), novaPessoa({ id: 'beto', nome: 'Beto', pele: 'p2', cabelo: 'topete', corCabelo: '#8f3d1a', roupa: 'moletom', corRoupa: '#fd6b20', oculos: true }), novaPessoa({ id: 'tuca', nome: 'Tuca', pele: 'p5', cabelo: 'coque', corCabelo: '#17131f', roupa: 'jaleco', corRoupa: '#fffaf0', corCalca: '#fd6b20' })];
@@ -22,7 +22,7 @@ export function posePessoa(exp, { t = 0, fala = null, mov = 'parado', anterior =
   const q = t * 7; if (mov === 'andando' || exp === 'correndo') { const v = exp === 'correndo' ? 1.7 : 1, s = S(q * v); Object.assign(p, { pE: 26 * s, pD: -26 * s, aE: 14 + 24 * s, aD: 14 - 24 * s, cE: 20, cD: 20, pulo: Math.abs(S(q * v)) * 22 }); }
   if (mov === 'acenando') Object.assign(p, { aD: 138, cD: 18 + S(t * 11) * 26 }); if (mov === 'falando') { p.aE = 26 + S(t * 3.1) * 14; p.cE = 74 + S(t * 4.3) * 20; p.aD = 26 + S(t * 2.7 + 2) * 14; p.cD = 74 + S(t * 3.7 + 1) * 20; }
   if (mov === 'dancando') { const s = S(t * 6.5); Object.assign(p, { aE: 95 + 40 * s, aD: 95 - 40 * s, cE: 50, cD: 50, pE: 10 * s, pD: 10 * s, pulo: Math.abs(s) * 26, gira: 7 * s, incl: -8 * s }); }
-  if (mov === 'pulando') { const s = Math.abs(S(t * 5)); Object.assign(p, { pulo: 150 * s, aE: 40 + 100 * s, aD: 40 + 100 * s, pE: -14 * s, pD: 14 * s }); } if (mov === 'celular') Object.assign(p, { aE: 20, cE: 112, aD: 20, cD: 112, y: 0.8, incl: 3 }); return p;
+  if (mov === 'pulando') { const s = Math.abs(S(t * 5)); Object.assign(p, { pulo: 150 * s, aE: 40 + 100 * s, aD: 40 + 100 * s, pE: -14 * s, pD: 14 * s }); } if (mov === 'celular') Object.assign(p, { aE: 20, cE: 112, aD: 20, cD: 112, y: 0.8, incl: 3 }); if (mov === 'guardachuva') Object.assign(p, { aD: 30, cD: 130 }); return p;
 }
 const escura = (h, k = 0.82) => { const v = parseInt(h.slice(1), 16); return `rgb(${[16, 8, 0].map((s) => Math.round(((v >> s) & 255) * k)).join(',')})`; };
 function traco(c, d, cor, w = W) { const p = typeof d === 'string' ? new Path2D(d) : d; if (cor) { c.fillStyle = cor; c.fill(p); } if (w) { c.strokeStyle = tinta; c.lineWidth = w; c.stroke(p); } }
