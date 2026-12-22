@@ -1,0 +1,6 @@
+export const PRECO = 'O preço de noventa e nove reais não foi feito para parecer barato. Ele foi feito para o seu olho parar no primeiro número. Você lê da esquerda para a direita, e o cérebro começa a julgar o valor antes de terminar a leitura. Pesquisadores testaram isso em cinco experimentos, em dois mil e cinco. Quando o dígito da esquerda muda, a diferença parece muito maior do que é. Mas a parte estranha vem agora. Se os dois preços começam com o mesmo número, o truque quase desaparece. Ou seja: você não economiza um real. Você compra a sensação de ter economizado. Da próxima vez, leia o preço de trás para a frente.';
+export const GATO = 'Seu gato não derruba o copo por maldade. Ele empurra, olha para você e espera. Para um gato, um objeto que se mexe parece uma presa que ainda está viva. Só que tem outro motivo: ele aprendeu que o barulho faz você vir correndo. Então não é vingança. É um animal curioso testando o que funciona com o dono.';
+export function trechosDe(texto, ritmo = 2.6) {
+  let t = 0;
+  return texto.split(/(?<=\.)\s+/).map((f) => { const d = f.split(/\s+/).length / ritmo, x = { ini: +t.toFixed(2), fim: +(t + d).toFixed(2), texto: f }; t += d + 0.15; return x; });
+}

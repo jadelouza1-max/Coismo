@@ -3,7 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "description": "Central gratuita de produção criativa",
+  "type": "module",
   "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "preparar": "node scripts/preparar-modelos.js",
+    "seguranca": "node scripts/checar-segredos.js",
     "start": "node server.js",
     "dev": "node --watch server.js"
   },

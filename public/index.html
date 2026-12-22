@@ -1,44 +1,33 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f7f7f2">
-  <title>Coismo Studio</title>
-  <link rel="stylesheet" href="/styles.css">
+<meta charset="utf-8">
+<title>COISMO Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="Estúdio de animação da COISMO: roteiro, Coisinho articulado, exportação MP4, capas, legendas por plataforma e métricas">
+<meta name="description" content="Estúdio de animação e conteúdo da COISMO.">
+<meta name="theme-color" content="#123de2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="assets/oficial/coisinho-perfil.webp">
+<link rel="apple-touch-icon" href="assets/oficial/coisinho-perfil.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,600;0,800;0,900;1,900&display=swap">
+<link rel="stylesheet" href="estudio.css">
 </head>
 <body>
-  <aside class="sidebar">
-    <a class="brand" href="#" aria-label="Coismo Studio">
-      <span class="brand-mark">C</span>
-      <span>Coismo</span>
-    </a>
-    <nav class="main-nav" aria-label="Produção">
-      <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span><span>Início</span></button>
-      <button class="nav-item" data-view="video"><span class="nav-icon">▶</span><span>Vídeo</span></button>
-      <button class="nav-item" data-view="animation"><span class="nav-icon">◇</span><span>Animação</span></button>
-      <button class="nav-item" data-view="voice"><span class="nav-icon">◉</span><span>Narração</span></button>
-      <button class="nav-item" data-view="cover"><span class="nav-icon">▧</span><span>Capas</span></button>
-      <button class="nav-item" data-view="site"><span class="nav-icon">⌑</span><span>Sites</span></button>
-    </nav>
-    <div class="sidebar-bottom">
-      <button class="nav-item" id="themeButton"><span class="nav-icon">◐</span><span>Tema</span></button>
-    </div>
-  </aside>
-
-  <main class="main-shell">
-    <header class="topbar">
-      <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menu">☰</button>
-      <div>
-        <p class="eyebrow">ESTÚDIO CRIATIVO</p>
-        <h1 id="pageTitle">Criar algo novo</h1>
-      </div>
-      <button class="icon-button" id="helpButton" title="Ajuda">?</button>
-    </header>
-    <section id="viewContainer"></section>
+<a class="pular" href="#tela">Pular para o conteúdo</a>
+<div id="estudio">
+  <nav id="trilho" aria-label="Módulos do estúdio"></nav>
+  <main>
+    <header id="palco"><canvas id="ator" width="300" height="300" role="img" aria-label="Coisinho"></canvas><div id="fala"><h1 id="titulo"></h1><p id="recado" aria-live="polite"></p></div></header>
+    <div id="tarefa" hidden></div>
+    <div id="trilha"></div>
+    <div id="tela" tabindex="-1"></div>
   </main>
-
-  <div class="toast" id="toast" role="status"></div>
-  <script src="/app.js"></script>
+  <nav id="barra" aria-label="Módulos principais"></nav>
+</div>
+<div id="avisos" role="status"></div>
+<noscript>O estúdio precisa de JavaScript ligado.</noscript>
+<script type="module" src="app.js"></script>
 </body>
 </html>

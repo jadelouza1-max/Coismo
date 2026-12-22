@@ -1,11 +1,13 @@
-const http = require("http");
-const fs = require("fs");
-const fsp = require("fs/promises");
-const path = require("path");
-const crypto = require("crypto");
-const { spawn } = require("child_process");
+// Servidor opcional: entrega o estúdio e oferece FFmpeg para quem roda no computador.
+import http from "node:http";
+import fs from "node:fs";
+import fsp from "node:fs/promises";
+import path from "node:path";
+import crypto from "node:crypto";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
-const root = __dirname;
+const root = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(root, "public");
 const uploadDir = path.join(root, "uploads");
 const outputDir = path.join(root, "exports");
@@ -23,7 +25,13 @@ const mime = {
   ".webp": "image/webp",
   ".mp4": "video/mp4",
   ".webm": "video/webm",
-  ".svg": "image/svg+xml"
+  ".svg": "image/svg+xml",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".wasm": "application/wasm",
+  ".gif": "image/gif",
+  ".m4a": "audio/mp4",
+  ".glb": "model/gltf-binary",
+  ".md": "text/plain; charset=utf-8"
 };
 
 function send(res, status, body, type = "application/json") {
@@ -54,12 +62,17 @@ function run(command, args) {
   });
 }
 
+const dentro = (pasta, arquivo) => arquivo === pasta || arquivo.startsWith(pasta + path.sep);
+let temFfmpeg;
+const ffmpegExiste = () => (temFfmpeg ??= run("ffmpeg", ["-version"]).then(() => true, () => false));
+
 async function serveStatic(req, res) {
   const url = new URL(req.url, "http://localhost");
-  let relative = decodeURIComponent(url.pathname);
+  let relative;
+  try { relative = decodeURIComponent(url.pathname); } catch { return send(res, 400, "Endereço inválido", "text/plain"); }
   if (relative === "/" || relative === "") relative = "/index.html";
   const filePath = path.resolve(publicDir + relative);
-  if (!filePath.startsWith(publicDir)) return send(res, 403, "Acesso negado", "text/plain");
+  if (!dentro(publicDir, filePath)) return send(res, 403, "Acesso negado", "text/plain");
   try {
     const stat = await fsp.stat(filePath);
     if (stat.isDirectory()) throw new Error("Pasta");
@@ -73,7 +86,7 @@ async function serveStatic(req, res) {
 
 async function handleApi(req, res, url) {
   if (req.method === "GET" && url.pathname === "/api/status") {
-    return send(res, 200, JSON.stringify({ ok: true, name: "Coismo Studio", ffmpeg: true }));
+    return send(res, 200, JSON.stringify({ ok: true, name: "Coismo Studio", ffmpeg: await ffmpegExiste() }));
   }
 
   if (req.method === "POST" && url.pathname === "/api/upload") {
@@ -83,8 +96,9 @@ async function handleApi(req, res, url) {
       req.on("data", chunk => {
         size += chunk.length;
         if (size > 300 * 1024 * 1024) {
+          chunks.length = 0;
+          req.pause();
           reject(new Error("Arquivo maior que 300 MB"));
-          req.destroy();
         } else chunks.push(chunk);
       });
       req.on("end", resolve);
@@ -104,16 +118,14 @@ async function handleApi(req, res, url) {
     try {
       const data = await parseJson(req);
       const source = path.resolve(String(data.path || ""));
-      if (!source.startsWith(uploadDir)) throw new Error("Arquivo de origem inválido");
+      if (!dentro(uploadDir, source)) throw new Error("Arquivo de origem inválido");
       await fsp.access(source);
       const id = crypto.randomBytes(6).toString("hex");
       const extension = data.action === "audio" ? "m4a" : data.format === "webm" ? "webm" : "mp4";
       const output = path.join(outputDir, `${id}.${extension}`);
       const args = ["-y", "-i", source];
       if (data.action === "gif") {
-        args.push("-vf", "fps=12,scale=720:-1:flags=lanczos", "-loop", "0", "-an");
         const gif = path.join(outputDir, `${id}.gif`);
-        args[args.length - 1] = "0";
         await run("ffmpeg", ["-y", "-i", source, "-vf", "fps=12,scale=720:-1:flags=lanczos", "-loop", "0", gif]);
         return send(res, 200, JSON.stringify({ url: `/exports/${path.basename(gif)}` }));
       }
@@ -160,6 +172,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 const port = Number(process.env.PORT) || 3000;
-server.listen(port, "0.0.0.0", () => {
+// Por padrão só este computador acessa. Para abrir no iPad pela mesma rede: HOST=0.0.0.0 npm start
+server.listen(port, process.env.HOST || "127.0.0.1", () => {
   console.log(`Coismo Studio disponível em http://localhost:${port}`);
 });

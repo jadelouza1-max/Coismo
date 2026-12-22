@@ -5,3 +5,4 @@ exports/
 .env.*
 *.log
 .DS_Store
+public/vendor/
