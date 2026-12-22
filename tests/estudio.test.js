@@ -39,3 +39,9 @@ test('cenários de percepção desenham, têm frente quando precisam e os efeito
   for (const k in SISTEMA) { assert.ok(CENARIOS[k]?.nome); CENARIOS[k].desenhar(c, 1.3); CENARIOS[k].frente?.(c, 1.3); } assert.ok(CENARIOS.jantar.frente);
   assert.deepEqual(efeitosDe({ som: 'grave', sons: [[1, 'falha']] }), [[0.01, 'grave'], [1, 'falha']]); assert.deepEqual(efeitosDe({ som: '' }), []); assert.ok(SONS.falha && TRILHAS.sistema);
 });
+test('fone de ouvido desenha nos ouvidos e no pescoço, e os sons novos existem', async () => {
+  const { desenharPessoa, posePessoa, novaPessoa, FONES } = await import('../public/characters/gente.js'), { SONS } = await import('../public/animation/som.js');
+  const conta = (fone) => { let n = 0; const c = new Proxy({}, { get: (o, k) => (k in o ? o[k] : () => { if (k === 'stroke') n++; }), set: (o, k, v) => { o[k] = v; return true; } }); desenharPessoa(c, novaPessoa({ fone }), posePessoa('rindo', { t: 1 }), {}); return n; };
+  for (const k of ['posto', 'pescoco']) { assert.ok(FONES[k]); assert.ok(conta(k) > conta('')); }
+  for (const k of ['coracao', 'rebobina', 'estatica']) assert.ok(SONS[k]);
+});
