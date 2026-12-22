@@ -20,3 +20,10 @@ test('conversa separa quem fala, resposta e aviso', () => { const l = lerConvers
 test('destaque prefere número e ignora palavra vazia', () => { assert.equal(palavraForte('custa R$ 99 hoje'), 'R$ 99'); assert.equal(palavraForte('ela escondeu tudo'), 'escondeu'); assert.equal(palavraForte('eu vi um pé'), null); });
 test('a tela escapa qualquer texto digitado', () => { assert.equal(String(h`<b>${'<img src=x onerror=1>'}</b>`).includes('<img'), false); });
 test('pedido de roteiro proíbe inventar e não usa a hashtag da marca', () => { const s = promptRoteiro({ ideia: 'x' }, 'mito'); assert.match(s, /Não invente fatos/); assert.doesNotMatch(s, /#coismo/i); assert.ok(dividir('Uma frase boa. Outra frase boa aqui.').length >= 1); assert.ok(tempoDe('a') >= 1.4); });
+
+test('roupas novas desenham em todas as expressões e fichas antigas continuam valendo', async () => {
+  const { novaPessoa, posePessoa, desenharPessoa, ROUPAS, CALCAS, TENIS } = await import('../public/characters/gente.js'); const { EXPRESSOES } = await import('../public/characters/coisinho.js');
+  const c = new Proxy({}, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
+  for (const roupa in ROUPAS) for (const calca in CALCAS) for (const tenis in TENIS) for (const e in EXPRESSOES) desenharPessoa(c, novaPessoa({ roupa, calca, tenis }), posePessoa(e, { t: 0.7 }), {});
+  const velha = novaPessoa(); delete velha.calca; delete velha.tenis; desenharPessoa(c, velha, posePessoa('curioso'), {});
+});
