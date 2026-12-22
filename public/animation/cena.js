@@ -28,6 +28,8 @@ export function estado(el, t) {
   if (b) { const k = curva((t - a.t) / Math.max(0.001, b.t - a.t), b.ritmo); for (const c of ['x', 'y', 'escala', 'giro']) r[c] = mix(a[c], b[c], k); }
   return r;
 }
+/** Valores da ficha que mudam durante a cena: [de, para, começo, fim] em segundos. */
+export const fichaEm = (g, t) => { for (const k of ['verde', 'escorre']) if (Array.isArray(g[k])) { const [a, b, i, f] = g[k]; g[k] = mix(a, b, curva((t - i) / Math.max(0.001, f - i), 'suave')); } return g; };
 function entrar(tipo, t, dur) { const k = lim(t / 0.42), s = curva(k, 'elastico'); const sai = lim((dur - t) / 0.01); if (!sai) return { a: 0 }; return { pulo: { e: Math.max(0.01, s) }, baixo: { y: (1 - s) * 1500 }, esquerda: { x: -(1 - s) * 1500 }, direita: { x: (1 - s) * 1500 }, nada: {} }[tipo] || {}; }
 
 function quebrar(c, txt, max) { const L = []; for (const par of txt.split('\n')) { let l = ''; for (const p of par.split(/\s+/)) { const n = l ? `${l} ${p}` : p; if (l && c.measureText(n).width > max) { L.push(l); l = p; } else l = n; } L.push(l); } return L; }
@@ -70,7 +72,7 @@ function desenharCena(c, f, i, t, r) {
     else if (el.tipo === 'texto') { if (el.espelho) c.scale(-1, 1); texto(c, el, W / U); }
     else if (el.tipo === 'imagem') { const m = r.imagem(el.rec); if (m) { const k = 620 / Math.max(m.width, m.height); c.drawImage(m, (-m.width * k) / 2, -m.height * k, m.width * k, m.height * k); } }
     else if (el.tipo === 'boneco') { const b = r.boneco(el.boneco); if (b) { const k = 900 / (b.altura || 900); c.scale(k, k); desenharBoneco(c, b, r.imagem, { t: tg, fala, mov: el.mov }); } }
-    else if (el.tipo === 'pessoa') { const g0 = r.pessoa?.(el.pessoa), g = g0 && el.fone !== undefined ? { ...g0, fone: el.fone } : g0; if (g) { if (el.mov === 'guardachuva') desenharGuarda(c, el, tg); const o = posePessoa(s.expressao, { t: tg, fala: el.fala && r.temAudio ? fala : null, mov: el.mov, anterior: s.anterior, troca: s.troca, semente: el.id.charCodeAt(0) % 9 }); const bl = el.estilo && el.estilo !== 'desenho' && r.bloco?.(g, o, { estilo: el.estilo, vira: el.vira || 0 }); if (bl) c.drawImage(bl, -500, -1130, 1000, 1200); else desenharPessoa(c, g, o, { mov: el.mov }); if (el.molhado) desenharMolhado(c, el, tg); } }
+    else if (el.tipo === 'pessoa') { const g0 = r.pessoa?.(el.pessoa), g = g0 && (el.fone !== undefined || el.ficha) ? fichaEm({ ...g0, ...(el.fone !== undefined ? { fone: el.fone } : {}), ...el.ficha }, t) : g0; if (g) { if (el.mov === 'guardachuva') desenharGuarda(c, el, tg); const o = posePessoa(s.expressao, { t: tg, fala: el.fala && r.temAudio ? fala : null, mov: el.mov, anterior: s.anterior, troca: s.troca, semente: el.id.charCodeAt(0) % 9 }); const bl = el.estilo && el.estilo !== 'desenho' && r.bloco?.(g, o, { estilo: el.estilo, vira: el.vira || 0 }); if (bl) c.drawImage(bl, -500, -1130, 1000, 1200); else desenharPessoa(c, g, o, { mov: el.mov }); if (el.molhado) desenharMolhado(c, el, tg); } }
     else if (el.tipo === 'conversa') { if (el.espelho) c.scale(-1, 1); desenharConversa(c, el, t, cena.dur, FONTE); }
     else if (el.tipo === 'modelo') { const m = r.modelo?.(el.modelo, { t: tg, estilo: el.estilo, anim: el.anim, vira: el.vira, roda: el.roda }); if (m) c.drawImage(m, -500, -1130, 1000, 1200); }
     c.restore();
@@ -78,7 +80,7 @@ function desenharCena(c, f, i, t, r) {
   const frente = !img && CENARIOS[cena.cenario]?.frente; if (frente) { const e = Math.max(H / 1920, W / 2400); c.save(); c.translate((W - 1080 * e) / 2, Math.min(0, (H - 1920 * e) * 0.62)); c.scale(e, e); frente(c, tg, { t, dur: cena.dur, sala: cena.sala }); c.restore(); }
   desenharChuva(c, cena.clima, tg, t, W, H, abrigos);
   c.restore(); const embaixo = f.posLegenda ? f.posLegenda === 'baixo' : !!cena.clipe || !!cena.fundo || cena.elementos.some((e) => e.tipo === 'conversa');
-  const leg = f.legendas && legendaEm(f, cena, i, t, tg); if (leg) { c.save(); c.translate(W / 2, H * (f.formato === 'vertical' ? (embaixo ? 0.735 : 0.27) : embaixo ? 0.9 : 0.1)); c.scale(U, U); letreiro(c, leg, 66, (W / U) * 0.84, { cor: '#fff', italico: false, forte: f.destaque ? palavraForte(leg) : null }); c.restore(); }
+  const leg = f.legendas && legendaEm(f, cena, i, t, tg); if (leg) { c.save(); c.translate(W / 2, H * (typeof f.posLegenda === 'number' ? f.posLegenda : f.formato === 'vertical' ? (embaixo ? 0.735 : 0.27) : embaixo ? 0.9 : 0.1)); c.scale(U, U); letreiro(c, leg, 66, (W / U) * 0.84, { cor: '#fff', italico: false, forte: f.destaque ? palavraForte(leg) : null }); c.restore(); }
 }
 /** Palavra que ganha o amarelo: número primeiro, senão a mais longa com peso. */
 export function palavraForte(l) { const p = l.split(' '), n = p.findIndex((x) => /\d/.test(x)); if (n >= 0) return p[n - 1] === 'R$' ? `R$ ${p[n]}` : p[n]; const m = p.filter((x) => x.replace(/[^\p{L}]/gu, '').length >= 5 && !/^(porque|quando|depois|antes|sobre|muito|muita|também|ainda|então|aquel\w+|estava|você|alguma?|nenhuma?)[.,!?…]*$/i.test(x)); return m.sort((a, b) => b.length - a.length)[0] || null; }
