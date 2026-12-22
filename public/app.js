@@ -29,7 +29,7 @@ registrar(T, () => {
 
 const GERAIS = { ir, abrir: (id) => abrirProjeto(id), cancelarTarefa: () => st.tarefa?.cancelar?.() };
 const rodar = async (f, ...a) => { try { await f(...a); } catch (e) { falhou(e); } };
-document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return; const f = T[st.tela].acoes?.[b.dataset.a] || GERAIS[b.dataset.a]; if (f) rodar(f, b.dataset.v, b, ev); });
+document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return; const f = T[st.tela].acoes?.[b.dataset.a] || GERAIS[b.dataset.a]; if (f) rodar(f.bind(T[st.tela].acoes?.[b.dataset.a] ? T[st.tela].acoes : GERAIS), b.dataset.v, b, ev); });
 for (const tipo of ['input', 'change']) document.addEventListener(tipo, (ev) => {
   const e = ev.target; if (e.type === 'file') { if (tipo === 'change' && e.files.length) { const l = [...e.files], f = T[st.tela].arquivos?.[e.dataset.f]; e.value = ''; if (f) rodar(f, l, e); } return; }
   const n = e.dataset?.c; if (!n) return; const f = T[st.tela][tipo === 'input' ? 'campos' : 'mudancas']?.[n]; if (f) rodar(f, e.type === 'checkbox' ? e.checked : e.value, e);

@@ -7,6 +7,7 @@ import { desenharConversa } from './conversa.js';
 import { estilizar } from './estilos.js';
 export const FORMATOS = { vertical: { nome: 'Vertical 9:16', w: 1080, h: 1920 }, quadrado: { nome: 'Quadrado 1:1', w: 1080, h: 1080 }, deitado: { nome: 'Deitado 16:9', w: 1920, h: 1080 } };
 export const TRANSICOES = { corte: 'Corte seco', tinta: 'Pincelada laranja', iris: 'Círculo que fecha', deslize: 'Empurrão lateral' };
+export const CAMERAS = { parada: 'Parada', aproxima: 'Aproximando', afasta: 'Afastando' };
 export const RITMOS = { suave: 'Suave', elastico: 'Elástico', reto: 'Constante', seco: 'Salto' };
 const id = () => Math.random().toString(36).slice(2, 9), lim = (v) => Math.max(0, Math.min(1, v)), mix = (a, b, k) => a + (b - a) * k;
 export const curva = (k, tipo) => (k <= 0 ? 0 : k >= 1 ? 1 : tipo === 'reto' ? k : tipo === 'seco' ? 0 : tipo === 'elastico' ? 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2 : k * k * (3 - 2 * k));
@@ -52,7 +53,8 @@ function comVolume(c, pose, t) {
   c.drawImage(estilizar(folha, 'volume', w, h), CAIXA.x - MARGEM, CAIXA.y - MARGEM, w / ESC, h / ESC);
 }
 function desenharCena(c, f, i, t, r) {
-  const { w: W, h: H } = FORMATOS[f.formato], cena = f.cenas[i], tg = inicioDe(f, i) + t; if (!cena) return;
+  const { w: W, h: H } = FORMATOS[f.formato], cena = f.cenas[i], tg = inicioDe(f, i) + t; if (!cena) return; c.save();
+  if (cena.camera === 'aproxima' || cena.camera === 'afasta') { const q = lim(t / cena.dur), z = 1 + 0.07 * (cena.camera === 'aproxima' ? q : 1 - q); c.translate(W / 2, H * 0.6); c.scale(z, z); c.translate(-W / 2, -H * 0.6); }
   c.save(); const clipe = cena.clipe && r.clipe?.(cena.clipe, t + (cena.clipeIni || 0)), foto = !clipe && cena.fundo && r.imagem(cena.fundo), img = clipe || (foto && { img: foto, w: foto.width, h: foto.height });
   if (img) { const e = Math.max(W / img.w, H / img.h), w = img.w * e, h = img.h * e, k = Math.min(1, 1280 / Math.max(w, h)); c.drawImage(cena.filtro && cena.filtro !== 'original' ? estilizar(img.img, cena.filtro, w * k, h * k) : img.img, (W - w) / 2, (H - h) / 2, w, h); }
   else { const e = Math.max(H / 1920, W / 2400), dx = (W - 1080 * e) / 2, dy = Math.min(0, (H - 1920 * e) * 0.62); c.translate(dx, dy); c.scale(e, e); (CENARIOS[cena.cenario] || CENARIOS.marca).desenhar(c, tg); }
@@ -70,7 +72,8 @@ function desenharCena(c, f, i, t, r) {
     else if (el.tipo === 'modelo') { const m = r.modelo?.(el.modelo, { t: tg, estilo: el.estilo, anim: el.anim, vira: el.vira, roda: el.roda }); if (m) c.drawImage(m, -500, -1130, 1000, 1200); }
     c.restore();
   }
-  const leg = f.legendas && legendaEm(f, cena, i, t, tg); if (leg) { c.save(); c.translate(W / 2, H * (f.formato === 'vertical' ? 0.735 : 0.9)); c.scale(U, U); letreiro(c, leg, 66, (W / U) * 0.84, { cor: '#fff', italico: false, forte: f.destaque ? palavraForte(leg) : null }); c.restore(); }
+  c.restore(); const embaixo = f.posLegenda ? f.posLegenda === 'baixo' : !!cena.clipe || !!cena.fundo || cena.elementos.some((e) => e.tipo === 'conversa');
+  const leg = f.legendas && legendaEm(f, cena, i, t, tg); if (leg) { c.save(); c.translate(W / 2, H * (f.formato === 'vertical' ? (embaixo ? 0.735 : 0.27) : embaixo ? 0.9 : 0.1)); c.scale(U, U); letreiro(c, leg, 66, (W / U) * 0.84, { cor: '#fff', italico: false, forte: f.destaque ? palavraForte(leg) : null }); c.restore(); }
 }
 /** Palavra que ganha o amarelo: número primeiro, senão a mais longa com peso. */
 export function palavraForte(l) { const p = l.split(' '), n = p.findIndex((x) => /\d/.test(x)); if (n >= 0) return p[n - 1] === 'R$' ? `R$ ${p[n]}` : p[n]; const m = p.filter((x) => x.replace(/[^\p{L}]/gu, '').length >= 5 && !/^(porque|quando|depois|antes|sobre|muito|muita|também|ainda|então|aquel\w+|estava|você|alguma?|nenhuma?)[.,!?…]*$/i.test(x)); return m.sort((a, b) => b.length - a.length)[0] || null; }

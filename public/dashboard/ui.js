@@ -4,20 +4,31 @@ class Html { constructor(s) { this.s = s; } toString() { return this.s; } }
 const um = (v) => (v instanceof Html ? v.s : Array.isArray(v) ? v.map(um).join('') : v === null || v === undefined || v === false ? '' : escapar(v));
 export const h = (p, ...v) => new Html(p.reduce((a, s, i) => a + um(v[i - 1]) + s));
 export const nada = h``;
-let apertado = false; const pendentes = new Map();
-const soltar = () => { const l = [...pendentes]; pendentes.clear(); for (const [el, [html, depois]] of l) pintar(el, html, depois); };
-addEventListener('pointerdown', () => { apertado = true; }, true);
-for (const e of ['pointerup', 'pointercancel', 'dragend']) addEventListener(e, () => setTimeout(() => { apertado = false; soltar(); }, 40), true);
-/** Troca o conteúdo sem perder foco, cursor, detalhes abertos nem clique em andamento. */
+const DIGITA = (n) => n.localName === 'textarea' || (n.localName === 'input' && !/^(checkbox|radio|range|color|file|button)$/.test(n.type));
+/** Ajusta a tela que já existe em vez de recriá-la: foco, teclado, rolagem, listas abertas e toques em andamento continuam vivos. */
+function atributos(a, n) {
+  const fixo = a.localName === 'canvas' ? ['width', 'height'] : a.localName === 'details' ? ['open'] : [];
+  for (const { name } of [...a.attributes]) if (!n.hasAttribute(name) && !fixo.includes(name)) a.removeAttribute(name);
+  for (const { name, value } of n.attributes) if (a.getAttribute(name) !== value && !(fixo.includes(name) && name === 'open')) a.setAttribute(name, value);
+}
+function valor(a, n) {
+  const ativo = document.activeElement === a; if (a.localName === 'select') { if (!ativo || a.value !== n.value) a.value = n.value; return; }
+  if (a.type === 'checkbox' || a.type === 'radio') { a.checked = n.checked; return; } if (a.type === 'file' || (ativo && a.type === 'number')) return;
+  if (a.value !== n.value) { const s = ativo && DIGITA(a) ? [a.selectionStart, a.selectionEnd] : null; a.value = n.value; if (s) try { a.setSelectionRange(...s); } catch { /* campo sem seleção */ } }
+}
+const igual = (a, n) => a.nodeName === n.nodeName && (a.nodeType !== 1 || (a.id === n.id && a.type === n.type && a.dataset.ilha === n.dataset.ilha && a.dataset.a === n.dataset.a));
+export function ajustar(el, novo) {
+  let a = el.firstChild;
+  for (const n of [...novo.childNodes]) {
+    let q = a; while (q && !igual(q, n)) q = q.nextSibling;
+    if (!q) { el.insertBefore(n, a); continue; } while (a !== q) { const x = a.nextSibling; a.remove(); a = x; } a = q.nextSibling;
+    if (q.nodeType !== 1) { if (q.data !== n.data) q.data = n.data; continue; } atributos(q, n); if (q.dataset.ilha === undefined && q.dataset.proprio === undefined && q.localName !== 'textarea') ajustar(q, n); if (/^(input|select|textarea)$/.test(q.localName)) valor(q, n);
+  }
+  while (a) { const x = a.nextSibling; a.remove(); a = x; }
+}
 export function pintar(el, html, depois = () => {}) {
-  if (apertado) { pendentes.set(el, [html, depois]); return; }
   const s = String(html); if (el._html === s) { depois(); return; }
-  const f = document.activeElement, id = el.contains(f) ? f.id : '', sel = id && 'selectionStart' in f ? [f.selectionStart, f.selectionEnd] : null, abertos = [...el.querySelectorAll('details[id]')].map((d) => [d.id, d.open]), rola = [...el.querySelectorAll('[data-rola]')].map((d) => [d.dataset.rola, d.scrollLeft, d.scrollTop]);
-  el.innerHTML = s; el._html = s;
-  for (const [i, o] of abertos) { const d = document.getElementById(i); if (d) d.open = o; }
-  for (const [i, x, y] of rola) { const d = el.querySelector(`[data-rola="${i}"]`); if (d) { d.scrollLeft = x; d.scrollTop = y; } }
-  if (id) { const n = document.getElementById(id); n?.focus({ preventScroll: true }); if (sel?.[0] != null) try { n.setSelectionRange(...sel); } catch { /* campo sem seleção */ } }
-  depois();
+  if (el._html == null) el.innerHTML = s; else { const m = document.createElement('template'); m.innerHTML = s; ajustar(el, m.content); } el._html = s; depois();
 }
 export const inteiro = (n) => (n === null || n === undefined ? 'sem dado' : Math.round(n).toLocaleString('pt-BR'));
 export const curto = (n) => (n === null || n === undefined ? 'sem dado' : n.toLocaleString('pt-BR', { notation: 'compact', maximumFractionDigits: 1 }));
