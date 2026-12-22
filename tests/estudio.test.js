@@ -45,3 +45,10 @@ test('fone de ouvido desenha nos ouvidos e no pescoço, e os sons novos existem'
   for (const k of ['posto', 'pescoco']) { assert.ok(FONES[k]); assert.ok(conta(k) > conta('')); }
   for (const k of ['coracao', 'rebobina', 'estatica']) assert.ok(SONS[k]);
 });
+test('a sala de espera muda só o que a cena manda e o relógio anda para trás', async () => {
+  const { SISTEMA } = await import('../public/animation/cenarios-sistema.js');
+  const grava = (g, cena) => { const p = []; const c = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : (...a) => { p.push([k, ...a.filter((x) => typeof x === 'number').map((x) => +x.toFixed(2))].join()); }), set: (o, k, v) => { o[k] = v; if (k === 'fillStyle' && typeof v === 'string') p.push(v); return true; } }); SISTEMA.espera.desenhar(c, g, cena); SISTEMA.espera.frente(c, g, cena); return p; };
+  const base = grava(1, { t: 1, dur: 4 }); assert.deepEqual(base, grava(1, { t: 1, dur: 4, sala: {} }));
+  for (const sala of [{ quadro: 1 }, { sofa: '#22b573' }, { noite: 1 }, { peixe: 1 }, { porta: 1 }, { pisca: [1] }]) assert.notDeepEqual(grava(1, { t: 1, dur: 4, sala }), base, JSON.stringify(sala));
+  assert.notDeepEqual(grava(9, { t: 1, dur: 4 }), base);
+});

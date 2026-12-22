@@ -58,7 +58,7 @@ function desenharCena(c, f, i, t, r) {
   if (cena.camera === 'aproxima' || cena.camera === 'afasta') { const q = lim(t / cena.dur), z = 1 + 0.07 * (cena.camera === 'aproxima' ? q : 1 - q); c.translate(W / 2, H * 0.6); c.scale(z, z); c.translate(-W / 2, -H * 0.6); }
   c.save(); const clipe = cena.clipe && r.clipe?.(cena.clipe, t + (cena.clipeIni || 0)), foto = !clipe && cena.fundo && r.imagem(cena.fundo), img = clipe || (foto && { img: foto, w: foto.width, h: foto.height });
   if (img) { const e = Math.max(W / img.w, H / img.h), w = img.w * e, h = img.h * e, k = Math.min(1, 1280 / Math.max(w, h)); c.drawImage(cena.filtro && cena.filtro !== 'original' ? estilizar(img.img, cena.filtro, w * k, h * k) : img.img, (W - w) / 2, (H - h) / 2, w, h); }
-  else { const e = Math.max(H / 1920, W / 2400), dx = (W - 1080 * e) / 2, dy = Math.min(0, (H - 1920 * e) * 0.62); c.translate(dx, dy); c.scale(e, e); (CENARIOS[cena.cenario] || CENARIOS.marca).desenhar(c, tg); }
+  else { const e = Math.max(H / 1920, W / 2400), dx = (W - 1080 * e) / 2, dy = Math.min(0, (H - 1920 * e) * 0.62); c.translate(dx, dy); c.scale(e, e); (CENARIOS[cena.cenario] || CENARIOS.marca).desenhar(c, tg, { t, dur: cena.dur, sala: cena.sala }); }
   c.restore();
   const U = Math.min(W, H) / 1080;
   const abrigos = [];
@@ -75,7 +75,7 @@ function desenharCena(c, f, i, t, r) {
     else if (el.tipo === 'modelo') { const m = r.modelo?.(el.modelo, { t: tg, estilo: el.estilo, anim: el.anim, vira: el.vira, roda: el.roda }); if (m) c.drawImage(m, -500, -1130, 1000, 1200); }
     c.restore();
   }
-  const frente = !img && CENARIOS[cena.cenario]?.frente; if (frente) { const e = Math.max(H / 1920, W / 2400); c.save(); c.translate((W - 1080 * e) / 2, Math.min(0, (H - 1920 * e) * 0.62)); c.scale(e, e); frente(c, tg); c.restore(); }
+  const frente = !img && CENARIOS[cena.cenario]?.frente; if (frente) { const e = Math.max(H / 1920, W / 2400); c.save(); c.translate((W - 1080 * e) / 2, Math.min(0, (H - 1920 * e) * 0.62)); c.scale(e, e); frente(c, tg, { t, dur: cena.dur, sala: cena.sala }); c.restore(); }
   desenharChuva(c, cena.clima, tg, t, W, H, abrigos);
   c.restore(); const embaixo = f.posLegenda ? f.posLegenda === 'baixo' : !!cena.clipe || !!cena.fundo || cena.elementos.some((e) => e.tipo === 'conversa');
   const leg = f.legendas && legendaEm(f, cena, i, t, tg); if (leg) { c.save(); c.translate(W / 2, H * (f.formato === 'vertical' ? (embaixo ? 0.735 : 0.27) : embaixo ? 0.9 : 0.1)); c.scale(U, U); letreiro(c, leg, 66, (W / U) * 0.84, { cor: '#fff', italico: false, forte: f.destaque ? palavraForte(leg) : null }); c.restore(); }
