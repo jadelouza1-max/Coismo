@@ -4,7 +4,7 @@ import * as A from '../../animation/cena.js';
 import { CENARIOS } from '../../animation/cenarios.js';
 import { MOVIMENTOS } from '../../animation/bonecos.js';
 import { CLIMAS, MOLHADOS } from '../../animation/clima.js';
-import { SONS, envelope, volumeEm, mixar, decodificar, tocarEfeito, tocarAmbiente, TRILHAS } from '../../animation/som.js';
+import { SONS, envelope, volumeEm, mixar, decodificar, tocarEfeito, efeitosDe, tocarAmbiente, TRILHAS } from '../../animation/som.js';
 import { gravar, capacidade } from '../../video-lab/gravar.js';
 import { filmeDeFalas, dividir } from '../../stories/direcao.js';
 import { ESTILOS_3D, ESTILOS_COISINHO, ESTILOS_VIDEO } from '../../animation/estilos.js';
@@ -37,7 +37,7 @@ function parar() { if (!tocando) return; cancelAnimationFrame(tocando.q); tocand
 async function tocar() {
   if (tocando) { parar(); return; } const f = F(), dur = A.duracao(f); if (t >= dur - 0.05) t = 0; const ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume(); await carregarSom(); const t0 = t, z = ac.currentTime + 0.05;
   const des = f.recorteAudio || 0; if (som.buf && f.audio) { const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = som.buf; g.gain.value = f.volume ?? 1; n.connect(g); g.connect(ac.destination); if (t0 + des < som.buf.duration) n.start(z, t0 + des, Math.max(0.01, dur - t0)); }
-  f.cenas.forEach((c, i) => { const q = A.inicioDe(f, i); if (q >= t0) tocarEfeito(ac, ac.destination, c.som, z + q - t0); }); tocarAmbiente(ac, ac.destination, f, f.cenas.map((_, i) => A.inicioDe(f, i)), dur, t0, z); tocando = { ac, q: 0 }; let cenaAnt = cenaAtual().i;
+  f.cenas.forEach((c, i) => { const q = A.inicioDe(f, i); for (const [d, som] of efeitosDe(c)) if (q + d >= t0) tocarEfeito(ac, ac.destination, som, z + q + d - t0); }); tocarAmbiente(ac, ac.destination, f, f.cenas.map((_, i) => A.inicioDe(f, i)), dur, t0, z); tocando = { ac, q: 0 }; let cenaAnt = cenaAtual().i;
   const passo = () => { if (!tocando) return; t = Math.max(t0, t0 + ac.currentTime - z); if (t >= dur) { t = dur - 0.01; desenha(); parar(); return; } desenha(); if (cenaAtual().i !== cenaAnt) { cenaAnt = cenaAtual().i; render(); } tocando.q = requestAnimationFrame(passo); }; tocando.q = requestAnimationFrame(passo); render();
 }
 const mudarGuarda = (o) => editarCena((c) => { const e = c.elementos.find((x) => x.id === sel); e.guarda = { ...e.guarda, ...o }; });

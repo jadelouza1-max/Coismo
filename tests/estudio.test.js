@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-globalThis.Path2D ??= class { constructor() {} moveTo() {} arc() {} ellipse() {} roundRect() {} };
+globalThis.Path2D ??= class { constructor() {} moveTo() {} lineTo() {} closePath() {} arc() {} ellipse() {} roundRect() {} };
 globalThis.addEventListener ??= () => {};
 const { dividir, filmeDeRoteiro, filmeDeFalas, escalar, promptRoteiro, tempoDe } = await import('../public/stories/direcao.js');
 const { curva, estado, novoElemento, novoFilme, novaCena, cenaEm, duracao, legendaEm, palavraForte } = await import('../public/animation/cena.js');
@@ -33,3 +33,9 @@ test('guarda-chuva cobre quem está embaixo, acompanha o espelho e a chuva tem o
   assert.ok(choveEm({ clima: 'chuva' }) && !choveEm({})); assert.ok(Object.keys(CLIMAS).length >= 4); assert.equal(posePessoa('narrando', { mov: 'guardachuva' }).cD, 130);
 });
 test('trilha e chuva entram na mixagem mesmo sem narração', async () => { const { temAmbiente } = await import('../public/animation/som.js'), f = novoFilme(); assert.equal(temAmbiente(f), false); f.trilha = 'leve'; assert.ok(temAmbiente(f)); f.trilha = ''; f.cenas[0].clima = 'chuva'; assert.ok(temAmbiente(f)); });
+test('cenários de percepção desenham, têm frente quando precisam e os efeitos marcados entram na mixagem', async () => {
+  const { CENARIOS } = await import('../public/animation/cenarios.js'), { SISTEMA } = await import('../public/animation/cenarios-sistema.js'), { efeitosDe, SONS, TRILHAS } = await import('../public/animation/som.js');
+  const c = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
+  for (const k in SISTEMA) { assert.ok(CENARIOS[k]?.nome); CENARIOS[k].desenhar(c, 1.3); CENARIOS[k].frente?.(c, 1.3); } assert.ok(CENARIOS.jantar.frente);
+  assert.deepEqual(efeitosDe({ som: 'grave', sons: [[1, 'falha']] }), [[0.01, 'grave'], [1, 'falha']]); assert.deepEqual(efeitosDe({ som: '' }), []); assert.ok(SONS.falha && TRILHAS.sistema);
+});

@@ -75,6 +75,7 @@ function desenharCena(c, f, i, t, r) {
     else if (el.tipo === 'modelo') { const m = r.modelo?.(el.modelo, { t: tg, estilo: el.estilo, anim: el.anim, vira: el.vira, roda: el.roda }); if (m) c.drawImage(m, -500, -1130, 1000, 1200); }
     c.restore();
   }
+  const frente = !img && CENARIOS[cena.cenario]?.frente; if (frente) { const e = Math.max(H / 1920, W / 2400); c.save(); c.translate((W - 1080 * e) / 2, Math.min(0, (H - 1920 * e) * 0.62)); c.scale(e, e); frente(c, tg); c.restore(); }
   desenharChuva(c, cena.clima, tg, t, W, H, abrigos);
   c.restore(); const embaixo = f.posLegenda ? f.posLegenda === 'baixo' : !!cena.clipe || !!cena.fundo || cena.elementos.some((e) => e.tipo === 'conversa');
   const leg = f.legendas && legendaEm(f, cena, i, t, tg); if (leg) { c.save(); c.translate(W / 2, H * (f.formato === 'vertical' ? (embaixo ? 0.735 : 0.27) : embaixo ? 0.9 : 0.1)); c.scale(U, U); letreiro(c, leg, 66, (W / U) * 0.84, { cor: '#fff', italico: false, forte: f.destaque ? palavraForte(leg) : null }); c.restore(); }
